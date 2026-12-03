@@ -1,13 +1,155 @@
-# Generated from pyproject.toml for direct pip install
-fastapi>=0.111.0
-uvicorn[standard]>=0.30.0
-pydantic-settings>=2.3.0
-httpx>=0.27.0
-opentelemetry-sdk>=1.25.0
-opentelemetry-api>=1.25.0
-opentelemetry-exporter-otlp-proto-grpc>=1.25.0
-opentelemetry-instrumentation-fastapi>=0.46b0
-opentelemetry-instrumentation-requests>=0.46b0
-opentelemetry-instrumentation-logging>=0.46b0
-typer[all]>=0.12.0
-rich>=13.7.0
+# Pinned runtime dependencies, generated with: uv pip compile pyproject.toml -o requirements.txt
+annotated-doc==0.0.7
+    # via
+    #   fastapi
+    #   typer
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via
+    #   fastapi
+    #   httpx
+    #   starlette
+    #   watchfiles
+asgiref==3.13.0
+    # via opentelemetry-instrumentation-asgi
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+click==8.5.1
+    # via uvicorn
+fastapi==0.165.0
+    # via otel-starter-kit (pyproject.toml)
+googleapis-common-protos==1.76.0
+    # via opentelemetry-exporter-otlp-proto-grpc
+grpcio==1.86.0
+    # via opentelemetry-exporter-otlp-proto-grpc
+h11==0.16.0
+    # via
+    #   httpcore
+    #   uvicorn
+httpcore==1.0.9
+    # via httpx
+httptools==0.9.0
+    # via uvicorn
+httpx==0.29.0
+    # via otel-starter-kit (pyproject.toml)
+idna==3.20
+    # via
+    #   anyio
+    #   httpx
+markdown-it-py==4.3.0
+    # via rich
+mdurl==0.1.2
+    # via markdown-it-py
+opentelemetry-api==1.45.3
+    # via
+    #   otel-starter-kit (pyproject.toml)
+    #   fastapi
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-logging
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+opentelemetry-exporter-otlp-common==0.66b3
+    # via opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-exporter-otlp-proto-common==1.45.3
+    # via opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-exporter-otlp-proto-grpc==1.45.3
+    # via otel-starter-kit (pyproject.toml)
+opentelemetry-instrumentation==0.66b3
+    # via
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-logging
+opentelemetry-instrumentation-asgi==0.66b3
+    # via opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-fastapi==0.66b3
+    # via otel-starter-kit (pyproject.toml)
+opentelemetry-instrumentation-logging==0.66b3
+    # via otel-starter-kit (pyproject.toml)
+opentelemetry-proto==1.45.3
+    # via
+    #   opentelemetry-exporter-otlp-proto-common
+    #   opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-sdk==1.45.3
+    # via
+    #   otel-starter-kit (pyproject.toml)
+    #   opentelemetry-exporter-otlp-common
+    #   opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-semantic-conventions==0.66b3
+    # via
+    #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-logging
+    #   opentelemetry-sdk
+opentelemetry-util-http==0.66b3
+    # via
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-fastapi
+packaging==26.4
+    # via opentelemetry-instrumentation
+protobuf==7.36.2
+    # via
+    #   googleapis-common-protos
+    #   opentelemetry-proto
+pydantic==2.14.4
+    # via
+    #   fastapi
+    #   pydantic-settings
+    #   typer
+pydantic-core==2.50.5
+    # via pydantic
+pydantic-settings==2.16.3
+    # via otel-starter-kit (pyproject.toml)
+pygments==2.21.0
+    # via rich
+python-dotenv==1.2.4
+    # via
+    #   pydantic-settings
+    #   uvicorn
+pyyaml==6.0.4
+    # via uvicorn
+rich==15.0.0
+    # via
+    #   otel-starter-kit (pyproject.toml)
+    #   typer
+shellingham==1.5.4
+    # via typer
+starlette==1.10.0
+    # via fastapi
+typer==0.29.3
+    # via otel-starter-kit (pyproject.toml)
+typing-extensions==4.16.0
+    # via
+    #   anyio
+    #   fastapi
+    #   grpcio
+    #   opentelemetry-api
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   pydantic
+    #   pydantic-core
+    #   pydantic-settings
+    #   starlette
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   fastapi
+    #   pydantic
+    #   pydantic-settings
+uvicorn==0.55.0
+    # via otel-starter-kit (pyproject.toml)
+uvloop==0.23.0
+    # via uvicorn
+watchfiles==1.3.0
+    # via uvicorn
+websockets==17.4
+    # via uvicorn
+wrapt==2.5.2
+    # via opentelemetry-instrumentation

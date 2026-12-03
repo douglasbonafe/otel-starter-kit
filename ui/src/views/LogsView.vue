@@ -7,7 +7,7 @@
       <input
         v-model="logQuery"
         class="query-input"
-        placeholder='{job="otel-starter"}'
+        placeholder='{service_name="otel-starter-demo"}'
         @keyup.enter="fetchLogs"
       />
       <select v-model="limit" class="select">
@@ -61,8 +61,9 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import axios from 'axios'
 import dayjs from 'dayjs'
+import { parseLokiStreams } from '../lib/telemetry.js'
 
-const logQuery = ref('{job="otel-starter"}')
+const logQuery = ref('{service_name="otel-starter-demo"}')
 const limit = ref(50)
 const logLines = ref([])
 const loading = ref(false)
@@ -75,15 +76,6 @@ const filteredLines = computed(() => {
   return logLines.value.filter(l => l.level === levelFilter.value)
 })
 
-function parseLevel(msg) {
-  const m = msg.match(/\b(ERROR|CRITICAL|WARN(?:ING)?|INFO|DEBUG)\b/i)
-  if (!m) return 'info'
-  const raw = m[1].toLowerCase()
-  if (raw === 'warning') return 'warn'
-  if (raw === 'critical') return 'error'
-  return raw
-}
-
 async function fetchLogs() {
   loading.value = true
   error.value = null
@@ -91,19 +83,10 @@ async function fetchLogs() {
     const { data } = await axios.get('/api/telemetry/logs', {
       params: { query: logQuery.value, limit: limit.value }
     })
-    const streams = data.data?.result || []
-    const lines = []
-    for (const stream of streams) {
-      for (const [tsNs, msg] of stream.values || []) {
-        lines.push({
-          ts: dayjs(Number(tsNs) / 1e6).format('HH:mm:ss.SSS'),
-          tsRaw: Number(tsNs),
-          level: parseLevel(msg),
-          msg,
-        })
-      }
-    }
-    logLines.value = lines.sort((a, b) => a.tsRaw - b.tsRaw)
+    logLines.value = parseLokiStreams(data).map((l) => ({
+      ...l,
+      ts: dayjs(Number(l.tsNs / 1000000n)).format('HH:mm:ss.SSS'),
+    }))
   } catch {
     error.value = 'Could not fetch logs. Is Loki running? Start with: otel-starter up'
   } finally {
