@@ -1,16 +1,13 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 WORKDIR /app
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY pyproject.toml README.md ./
 COPY src/ ./src/
-COPY pyproject.toml .
+RUN pip install --no-cache-dir --no-deps .
 
-ENV PYTHONPATH=/app/src
 ENV PYTHONUNBUFFERED=1
-
 EXPOSE 8000
-
-CMD ["uvicorn", "otel_starter.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "otel_starter.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,3 +1,4 @@
+# One OTLP entry point; each signal goes to its own backend.
 receivers:
   otlp:
     protocols:
@@ -7,38 +8,29 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 processors:
-  batch:
-    timeout: 5s
-    send_batch_size: 512
   memory_limiter:
     check_interval: 1s
     limit_mib: 256
-  resourcedetection:
-    detectors: [env, system]
-    timeout: 5s
+  batch:
+    timeout: 2s
 
 exporters:
+  # Jaeger accepts OTLP natively.
   otlp/jaeger:
-    endpoint: jaeger:14250
+    endpoint: jaeger:4317
     tls:
       insecure: true
-
-  prometheusremotewrite:
-    endpoint: http://prometheus:9090/api/v1/write
-
+  # Scraped by Prometheus; metric names get the "otel_" prefix.
   prometheus:
-    endpoint: "0.0.0.0:8889"
+    endpoint: 0.0.0.0:8889
     namespace: otel
-
-  loki:
-    endpoint: http://loki:3100/loki/api/v1/push
-    labels:
-      attributes:
-        service.name: "service_name"
-        deployment.environment: "env"
-
-  debug:
-    verbosity: detailed
+    resource_to_telemetry_conversion:
+      enabled: true
+  # Loki 3 ingests OTLP logs at /otlp.
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
 
 service:
   pipelines:
@@ -46,13 +38,11 @@ service:
       receivers: [otlp]
       processors: [memory_limiter, batch]
       exporters: [otlp/jaeger]
-
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, batch]
       exporters: [prometheus]
-
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [loki]
+      exporters: [otlphttp/loki]

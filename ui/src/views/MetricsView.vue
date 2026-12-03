@@ -7,7 +7,7 @@
       <input
         v-model="query"
         class="query-input"
-        placeholder="e.g. otel_demo_requests_total"
+        placeholder="e.g. otel_shop_orders_total"
         @keyup.enter="runQuery"
       />
       <button class="btn" @click="runQuery" :disabled="loading">
@@ -63,18 +63,18 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import dayjs from 'dayjs'
+import { formatMetricValue as formatValue } from '../lib/telemetry.js'
 
-const query = ref('otel_demo_requests_total')
+const query = ref('otel_shop_orders_total')
 const results = ref([])
 const loading = ref(false)
 const error = ref(null)
 const queried = ref(false)
 
 const presets = [
-  { label: 'Request Total', q: 'otel_demo_requests_total' },
-  { label: 'Duration P99', q: 'histogram_quantile(0.99, rate(otel_demo_request_duration_bucket[5m]))' },
-  { label: 'Active Ops', q: 'otel_demo_active_operations' },
-  { label: 'All OTEL', q: '{__name__=~"otel.*"}' },
+  { label: 'Orders by outcome', q: 'sum by (shop_order_outcome) (otel_shop_orders_total)' },
+  { label: 'Items sold by SKU', q: 'sum by (shop_product_sku) (otel_shop_items_sold_total)' },
+  { label: 'All shop metrics', q: '{__name__=~"otel_shop.*"}' },
   { label: 'Up targets', q: 'up' },
 ]
 
@@ -99,16 +99,6 @@ async function runQuery() {
 function filteredLabels(metric) {
   const { __name__, ...rest } = metric
   return rest
-}
-
-function formatValue(v) {
-  if (v === undefined || v === null) return '--'
-  const n = parseFloat(v)
-  if (isNaN(n)) return v
-  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M'
-  if (n >= 1e3) return (n / 1e3).toFixed(2) + 'K'
-  return n % 1 === 0 ? n.toString() : n.toFixed(4)
 }
 
 function formatTime(ts) {

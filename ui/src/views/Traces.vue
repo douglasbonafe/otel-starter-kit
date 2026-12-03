@@ -21,7 +21,7 @@
     <div v-if="error" class="error-box">{{ error }}</div>
 
     <div v-if="!loading && traces.length === 0 && !error" class="empty">
-      No traces found. Run <code>otel-starter demo</code> or use the Dashboard to generate some.
+      No traces found. Run <code>otel-starter demo</code> or place an order from the Dashboard.
     </div>
 
     <div class="traces-list">
@@ -33,20 +33,21 @@
       >
         <div class="trace-header">
           <span class="trace-id">{{ t.traceID.substring(0, 12) }}...</span>
-          <span class="trace-root">{{ rootSpanName(t) }}</span>
-          <span class="trace-spans">{{ t.spans ? t.spans.length : 0 }} spans</span>
-          <span class="trace-duration">{{ traceDuration(t) }}ms</span>
+          <span class="trace-root">{{ traceSummary(t).rootName }}</span>
+          <span v-if="traceSummary(t).errorCount" class="trace-errors">{{ traceSummary(t).errorCount }} error(s)</span>
+          <span class="trace-spans">{{ traceSummary(t).spanCount }} spans</span>
+          <span class="trace-duration">{{ traceSummary(t).durationMs.toFixed(1) }}ms</span>
           <span class="trace-time">{{ traceTime(t) }}</span>
         </div>
         <div v-if="selectedTrace?.traceID === t.traceID" class="trace-detail">
           <div
-            v-for="span in t.spans"
+            v-for="{ span, depth } in spanTree(t)"
             :key="span.spanID"
             class="span-row"
-            :style="{ paddingLeft: (spanDepth(span, t) * 16) + 'px' }"
+            :style="{ paddingLeft: (depth * 16) + 'px' }"
           >
             <span class="span-op">{{ span.operationName }}</span>
-            <span class="span-svc">{{ getServiceName(span, t) }}</span>
+            <span class="span-svc">{{ serviceName(t, span) }}</span>
             <span class="span-dur">{{ (span.duration / 1000).toFixed(1) }}ms</span>
           </div>
         </div>
@@ -59,6 +60,7 @@
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import dayjs from 'dayjs'
+import { serviceName, spanTree, traceSummary } from '../lib/telemetry.js'
 
 const services = ref([])
 const traces = ref([])
@@ -91,34 +93,9 @@ async function fetchTraces() {
   }
 }
 
-function rootSpanName(t) {
-  if (!t.spans || !t.spans.length) return '--'
-  const root = t.spans.find(s => !s.references || s.references.length === 0)
-  return root ? root.operationName : t.spans[0].operationName
-}
-
-function traceDuration(t) {
-  if (!t.spans || !t.spans.length) return 0
-  const start = Math.min(...t.spans.map(s => s.startTime))
-  const end = Math.max(...t.spans.map(s => s.startTime + s.duration))
-  return ((end - start) / 1000).toFixed(1)
-}
-
 function traceTime(t) {
-  if (!t.spans || !t.spans.length) return '--'
-  const ts = Math.min(...t.spans.map(s => s.startTime))
-  return dayjs(ts / 1000).format('HH:mm:ss')
-}
-
-function spanDepth(span, t) {
-  if (!span.references || span.references.length === 0) return 0
-  return 1
-}
-
-function getServiceName(span, t) {
-  if (!t.processes) return '--'
-  const proc = t.processes[span.processID]
-  return proc ? proc.serviceName : '--'
+  const { startUs } = traceSummary(t)
+  return startUs === null ? '--' : dayjs(startUs / 1000).format('HH:mm:ss')
 }
 
 onMounted(async () => {
@@ -144,6 +121,7 @@ onMounted(async () => {
 .trace-id { font-family: monospace; color: var(--accent); font-size: 0.8rem; flex-shrink: 0; }
 .trace-root { flex: 1; font-weight: 500; min-width: 120px; }
 .trace-spans { color: var(--text-dim); flex-shrink: 0; }
+.trace-errors { color: var(--red); flex-shrink: 0; }
 .trace-duration { color: var(--yellow); font-weight: 600; flex-shrink: 0; }
 .trace-time { color: var(--text-dim); font-size: 0.78rem; flex-shrink: 0; }
 .trace-detail { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; }

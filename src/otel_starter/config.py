@@ -1,38 +1,30 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Optional
+
 
 class Settings(BaseSettings):
+    """Runtime configuration, read from environment variables or a .env file."""
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # App
+    # Service identity (becomes OpenTelemetry resource attributes)
     app_name: str = "otel-starter-demo"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     app_env: str = "development"
     host: str = "0.0.0.0"
     port: int = 8000
-    debug: bool = False
 
-    # OTLP Exporter
+    # OTLP gRPC endpoint of the collector
     otlp_endpoint: str = "http://localhost:4317"
     otlp_insecure: bool = True
+    metric_export_interval_ms: int = 10_000
 
-    # Jaeger (for UI queries)
-    jaeger_ui_url: str = "http://localhost:16686"
-    jaeger_api_url: str = "http://localhost:16686"
-
-    # Prometheus
-    prometheus_url: str = "http://localhost:9090"
-
-    # Loki
-    loki_url: str = "http://localhost:3100"
-
-    # Grafana
-    grafana_url: str = "http://localhost:3000"
-
-    # CORS
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
-
-    # Sampling rate (0.0 to 1.0)
+    # Fraction of new traces to sample (child spans follow their parent).
     trace_sample_rate: float = 1.0
 
-settings = Settings()
+    # Backends queried by the UI proxy
+    jaeger_api_url: str = "http://localhost:16686"
+    prometheus_url: str = "http://localhost:9090"
+    loki_url: str = "http://localhost:3100"
+    grafana_url: str = "http://localhost:3000"
+
+    cors_origins: list[str] = ["http://localhost:5173"]

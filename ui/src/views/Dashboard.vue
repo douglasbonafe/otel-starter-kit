@@ -17,12 +17,9 @@
       <div class="panel">
         <h2 class="panel-title">Quick Actions</h2>
         <div class="actions">
-          <button class="btn" @click="triggerOrder" :disabled="loading">
-            {{ loading ? 'Sending...' : 'Create Demo Order' }}
+          <button v-for="a in actions" :key="a.label" class="btn" :class="a.style" :disabled="loading" @click="send(a)">
+            {{ a.label }}
           </button>
-          <button class="btn btn-outline" @click="triggerSlow">Slow Request (600ms)</button>
-          <button class="btn btn-outline" @click="triggerLoad">Load Test (x10)</button>
-          <button class="btn btn-danger" @click="triggerError">Simulate Error</button>
         </div>
         <div v-if="lastResult" class="result-box">
           <pre>{{ JSON.stringify(lastResult, null, 2) }}</pre>
@@ -63,62 +60,35 @@
 import { ref, computed } from 'vue'
 import axios from 'axios'
 
+// Each button places one order against the checkout API; every outcome
+// produces a trace, a shop.orders data point and a log record.
+const actions = [
+  { label: 'Order a grinder (confirmed)', style: '', body: { customer_id: 'cus_ui', payment_token: 'tok_visa', lines: [{ sku: 'BB-GRND-01', quantity: 1 }] } },
+  { label: 'Order 5 scales (out of stock)', style: 'btn-outline', body: { customer_id: 'cus_ui', payment_token: 'tok_visa', lines: [{ sku: 'BB-SCL-06', quantity: 5 }] } },
+  { label: 'Declined card', style: 'btn-danger', body: { customer_id: 'cus_ui', payment_token: 'tok_chargeDeclined', lines: [{ sku: 'BB-DRP-03', quantity: 1 }] } },
+]
+
 const loading = ref(false)
 const lastResult = ref(null)
 const requestCount = ref(0)
 const errorCount = ref(0)
 
 const cards = computed(() => [
-  { icon: 'T', label: 'Total Requests', value: requestCount.value },
-  { icon: '!', label: 'Errors', value: errorCount.value },
-  { icon: 'M', label: 'Metric Points', value: '--' },
-  { icon: 'L', label: 'Log Lines', value: '--' },
+  { icon: 'T', label: 'Orders sent', value: requestCount.value },
+  { icon: '!', label: 'Rejected', value: errorCount.value },
 ])
 
-async function triggerOrder() {
+async function send(action) {
   loading.value = true
+  requestCount.value++
   try {
-    const { data } = await axios.post('/demo/order', {
-      product_id: 'PROD-1',
-      quantity: 2,
-      user_id: 'usr-demo',
-    })
-    lastResult.value = data
-    requestCount.value++
+    const { data, status } = await axios.post('/orders', action.body)
+    lastResult.value = { status, ...data }
   } catch (e) {
-    lastResult.value = { error: e.message }
     errorCount.value++
+    lastResult.value = { status: e.response?.status, detail: e.response?.data?.detail || e.message }
   } finally {
     loading.value = false
-  }
-}
-
-async function triggerSlow() {
-  try {
-    const { data } = await axios.get('/demo/simulate/slow?delay_ms=600')
-    lastResult.value = data
-    requestCount.value++
-  } catch (e) {
-    lastResult.value = { error: e.message }
-  }
-}
-
-async function triggerLoad() {
-  try {
-    const { data } = await axios.get('/demo/simulate/load?requests=10')
-    lastResult.value = data
-    requestCount.value += data.count || 0
-  } catch (e) {
-    lastResult.value = { error: e.message }
-  }
-}
-
-async function triggerError() {
-  try {
-    await axios.get('/demo/simulate/error')
-  } catch (e) {
-    lastResult.value = { error: e.response?.data?.detail || e.message }
-    errorCount.value++
   }
 }
 </script>
@@ -126,7 +96,7 @@ async function triggerError() {
 <style scoped>
 .page-title { font-size: 1.8rem; font-weight: 700; margin: 0 0 4px; }
 .page-sub { color: var(--text-dim); margin: 0 0 32px; }
-.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; }
 .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; align-items: center; gap: 16px; }
 .card-icon { font-size: 1.8rem; color: var(--accent); font-weight: 700; width: 36px; text-align: center; }
 .card-value { font-size: 1.6rem; font-weight: 700; }

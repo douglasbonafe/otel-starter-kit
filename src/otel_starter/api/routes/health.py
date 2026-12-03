@@ -1,8 +1,6 @@
-import logging
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -12,12 +10,7 @@ class HealthResponse(BaseModel):
     service: str
 
 
-@router.get("/", response_model=HealthResponse)
-async def health_check():
-    logger.info("Health check called")
-    from ...config import settings
-    return HealthResponse(
-        status="ok",
-        version=settings.app_version,
-        service=settings.app_name,
-    )
+@router.get("", response_model=HealthResponse)
+async def health_check(request: Request) -> HealthResponse:
+    settings = request.app.state.settings
+    return HealthResponse(status="ok", version=settings.app_version, service=settings.app_name)
