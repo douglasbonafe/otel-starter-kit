@@ -1,5 +1,7 @@
 # OpenTelemetry Starter Kit
 
+> **Demo project, demo pipeline.** This repository is a portfolio demo, so its CI is a demo too. To save GitHub Actions minutes it does not run on every push or pull request: it runs on a schedule, on the 1st and 16th of each month (about every 15 days), and on demand from the Actions tab. To use it as a real gate, add `push` and `pull_request` triggers back to the workflow. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable them from the Actions tab.
+
 A worked example of instrumenting a Python service with OpenTelemetry
 traces, metrics and logs, plus the tests that prove the telemetry is right.
 
@@ -105,7 +107,7 @@ by the code under test.
 
 ## CI
 
-`.github/workflows/ci.yml`, on push and pull request to `master`, no secrets:
+`.github/workflows/ci.yml`, on the 1st and 16th of each month and on demand, no secrets:
 
 - **python**: ruff, pytest, `otel-starter simulate`;
 - **ui**: `npm ci`, vitest, `vite build`;
